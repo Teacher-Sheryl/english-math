@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Kiki’s Star Trail · Teacher Sheryl</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 74% -18%,#38677b,transparent 55%),linear-gradient(150deg,#172e52,#0a132a);color:#fff;font:16px/1.7 system-ui,"PingFang SC",sans-serif}
+main{margin:26px 0;width:min(90%,500px);text-align:center;overflow:hidden;border-radius:30px;padding:40px 26px 32px;background:linear-gradient(150deg,#1f4269,#12203e);box-shadow:0 18px 64px #02082152,inset 0 0 0 1px #ffffff20}h1{margin:10px 0 2px;line-height:1.22;font-size:clamp(28px,7vw,39px);letter-spacing:-.04em}small{letter-spacing:.17em;font-weight:bold;color:#ffdb8d}
+p{color:#d8eaf9;font-size:16px;min-height:27px}svg{display:block;margin:0 auto 16px;width:160px;height:100px}input,button{font:inherit;display:block;border:none;border-radius:15px;width:100%;padding:13px;margin:10px auto}button{background:linear-gradient(105deg,#ffe39c,#ffb659);font-weight:700;cursor:pointer;color:#30201a}input{font-size:16px;color:#152942;background:#f7fbff}progress{width:100%;accent-color:#ffcc70;height:14px}
+[hidden]{display:none}aside{font-size:13px;color:#bcd3e9;margin-top:16px}
+</style></head>
+<body><main><svg viewBox="0 0 176 110" aria-hidden="true"><defs><linearGradient id="star" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff9ad"/><stop offset="1" stop-color="#ff9a32"/></linearGradient><path id="s" d="M0-37 11-13 38-10 18 8 23 35 0 22-24 35-19 8-38-10-11-13Z" fill="url(#star)" stroke="#ffe6a2" stroke-width="2" stroke-linejoin="round"/></defs><path d="M4 90 Q89 8 172 90" stroke="#baddf9" stroke-dasharray="3 6" stroke-width="2" fill="none"/><use href="#s" transform="translate(88 44) rotate(8)"/><use href="#s" transform="translate(22 78) rotate(-19) scale(.46)"/><use href="#s" transform="translate(154 78) rotate(20) scale(.46)"/></svg>
+<small>TEACHER SHERYL　·　星光探险</small><h1>Kiki’s Star Trail</h1>
+<p id="msg" role="status" aria-live="polite">正在准备探险……</p><progress id="bar" max="1" value="0" hidden></progress>
+<button id="retry" hidden>重新加载</button>
+<aside>视频将在播放时加载。</aside>
+<noscript>请使用支持 JavaScript 的浏览器打开。</noscript></main>
+<script>
+(()=>{
+const msg=document.querySelector('#msg'),bar=document.querySelector('#bar'),retry=document.querySelector('#retry');
+function preview(){location.replace('../#lesson')}
+function readLink(){
+ let s=location.hash.slice(1);
+ try{s=decodeURIComponent(s)}catch{}
+ return (s.trim().match(/^([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/)||[])[1];
+}
+const secret=readLink();
+if(!secret)return preview();
+if(!window.crypto||!crypto.subtle){msg.textContent='请用 Safari 或 Chrome 打开这条链接。';return}
+retry.onclick=()=>location.reload();
+async function start(){
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(secret.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),{name:'AES-GCM'},false,['decrypt']);
+ async function load(file,progress){
+  for(let attempt=0;attempt<3;attempt++){
+   const controller=new AbortController();let timer;
+   const reset=()=>{clearTimeout(timer);timer=setTimeout(()=>controller.abort(),30000)};
+   try{
+    reset();
+    const r=await fetch(file,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:attempt?'reload':'default'});
+    if(!r.ok)throw Error('network');
+    let bytes;
+    const size=Number(r.headers.get('content-length'));
+    if(r.body&&r.body.getReader&&size){
+     const reader=r.body.getReader(),chunks=[];let length=0;
+     for(;;){const item=await reader.read();if(item.done)break;
+      reset();chunks.push(item.value);length+=item.value.length;progress(Math.min(99,Math.floor(length*100/size)))}
+     bytes=new Uint8Array(length);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}
+    }else bytes=new Uint8Array(await r.arrayBuffer());
+    const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12),additionalData:new TextEncoder().encode('kiki-v2/'+file)},key,bytes.subarray(12));
+    progress(100);return data;
+   }catch(e){if(attempt===2||e.name==='OperationError')throw e;await new Promise(resolve=>setTimeout(resolve,600*(attempt+1)))}
+   finally{clearTimeout(timer)}
+  }
+ }
+ bar.hidden=false;const values=[0,0,0];
+ const parts=await Promise.all(values.map((_,i)=>load('lesson-'+i+'.bin',n=>{
+  values[i]=n;bar.value=(values[0]+values[1]+values[2])/300;msg.textContent='正在打开课件　'+Math.floor(bar.value*100)+'%';
+ })));
+ const html=await new Blob(parts).text();
+ document.open();
+ window.readKikiMedia=(name,progress)=>{if(!/^clip-(?:[1-9]|10)\.bin$/.test(name))throw Error('clip');return load(name,progress)};
+ document.write(html);document.close();
+}
+start().catch(e=>{
+ if(e.name==='OperationError')return preview();
+ bar.hidden=true;msg.textContent='网络连接中断，请重新加载。';retry.hidden=false;
+});
+})();
+</script></body></html>

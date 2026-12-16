@@ -125,7 +125,8 @@ footer{background:var(--paper-2);color:var(--muted);font-size:14px;padding:20px 
 .tagline{font-size:16px}.invitation{display:block;padding:20px}.launch{max-width:none;align-items:start;text-align:left;margin-top:14px}
 .watch{padding:35px 0;grid-template-columns:minmax(0,1fr);gap:22px}video{width:min(100%,320px);justify-self:center}.grid{grid-template-columns:minmax(0,1fr);gap:16px}.grid a{max-width:440px;margin:auto}
 }
-</style></head>
+</style><script>(()=>{const open=()=>{let s=location.hash.slice(1);try{s=decodeURIComponent(s)}catch{}
+const m=s.trim().match(/^([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/);if(m)location.replace('kiki/#'+m[1]);};open();window.addEventListener('hashchange',open)})();</script></head>
 <body>
 <header class="topbar"><div class="inner"><a class="logo" href="./"><span class="logo-dot" aria-hidden="true">S</span><b>Teacher Sheryl</b><span>语言课堂</span></a><nav><a href="#lesson">互动课件</a><a href="#video">短片</a><a href="#cards">图卡</a></nav></div></header>
 <div class="hero"><div class="inner"><div>
@@ -153,10 +154,10 @@ footer{background:var(--paper-2);color:var(--muted);font-size:14px;padding:20px 
     </div></div></div>
 <main class="inner">
 <section id="lesson" class="invitation">
-<div><div class="label">邀请制　 /　12 月 16 日　 ·　 90 分钟</div><h2>Kiki 星光探险</h2>
+<div><div class="label">互动课件　 /　12 月 16 日　 ·　 90 分钟</div><h2>Kiki 星光探险</h2>
 <p>和玄凤鹦鹉 Kiki 一起修复星光路标。读懂订单，听清广播，帮小鸟找到回家的路。</p></div>
-<div class="launch"><a class="cta" id="enter" href="https://helenchen0703-blip.github.io/kiki-star-trail/" rel="noreferrer noopener">打开受邀课件 →</a>
-<small id="hint">请在下一页粘贴老师发来的完整邀请链接。下方的教学示例可直接观看。</small></div>
+<div class="launch"><a class="cta" id="enter" href="Teacher-Demo.html" rel="noreferrer noopener">体验课堂片段 →</a>
+<small id="hint">完整课件可通过老师分享的专属链接直接打开。</small></div>
 </section>
 <section class="watch" id="video"><div><div class="label">公开示例　 /　 双语数学</div>
 <h2>“三倍”为什么会算成“加三”？</h2>
@@ -169,19 +170,4 @@ footer{background:var(--paper-2);color:var(--muted);font-size:14px;padding:20px 
 <section id="cards"><div class="label">教师交流　 /　 三张图卡</div><h2>收起提示后，孩子能自己解释吗？</h2><p>点开图卡可以放大。先想一句你会问孩子的话，再翻看下一张。</p>
 <div class="grid"><a href="cards/01.png"><img src="cards/01.png" width="1080" height="1440" loading="lazy" alt="茶店的英文应用题和假设的回答"></a><a href="cards/02.png"><img src="cards/02.png" width="1080" height="1440" loading="lazy" alt="从孩子自己的话里寻找线索"></a><a href="cards/03.png"><img src="cards/03.png" width="1080" height="1440" loading="lazy" alt="试一道关于小鸟的新题"></a></div></section>
 </main><footer><div class="inner">Teacher Sheryl　·　公开示例使用虚构题目与作答，AI 辅助制作及配音。</div></footer>
-<script>
-(()=>{
- const key=location.hash.slice(1),entry=document.getElementById('enter');
- if(!/^[A-Za-z0-9_-]{43}$/.test(key))return;
- entry.href+='#'+key;
- entry.textContent='进入完整课件 →';
- document.getElementById('hint').textContent='已带入邀请链接，点击即可打开。首次加载包含视频，请稍候。';
- document.querySelector('.hero .cta').href=entry.href;
- document.querySelector('.hero .cta').textContent='进入完整课件 →';
- document.querySelectorAll('nav a,.logo').forEach(a=>a.onclick=e=>{
-   if(e.ctrlKey||e.metaKey)return;
-   e.preventDefault();const dest=a.hash?document.querySelector(a.hash):document.querySelector('.hero');dest.scrollIntoView();
- });
-})();
-</script>
 </body></html>
